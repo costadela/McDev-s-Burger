@@ -4,16 +4,9 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import type { UserPayload } from "../types/user.ts";
 import { COOKIE_NAME, ONE_HOUR_MS } from "../config/auth.ts";
+import { validatePassword } from "../utils/validatePassword.ts";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const COMMON_PASSWORDS = [
-  "12345678",
-  "123456789",
-  "senha123",
-  "password",
-  "qwerty123",
-  "11111111",
-];
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -96,25 +89,10 @@ export const cadastro = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "E-mail inválido" });
     }
 
-    // 400: senha mínima
-    if (cleanPassword.length < 8) {
-      return res
-        .status(400)
-        .json({ message: "A senha deve ter pelo menos 8 caracteres" });
-    }
-
-    // 400: senha muito comum
-    if (COMMON_PASSWORDS.includes(cleanPassword.toLowerCase())) {
-      return res
-        .status(400)
-        .json({ message: "Essa senha é muito comum, escolha outra" });
-    }
-
-    // 400: senha máxima (o bcrypt só considera os primeiros 72 bytes)
-    if (Buffer.byteLength(cleanPassword, "utf8") > 72) {
-      return res
-        .status(400)
-        .json({ message: "A senha deve ter no máximo 72 caracteres" });
+       // 400: regras de senha (as mesmas da redefinição)
+    const passwordError = validatePassword(cleanPassword);
+    if (passwordError) {
+      return res.status(400).json({ message: passwordError });
     }
 
     // 400: CEP precisa ter 8 números

@@ -21,6 +21,20 @@ model User {
   createdAt DateTime @default(now()) // Data e hora do cadastro, preenchida automaticamente pelo banco
   admin     Boolean  @default(false) // Define se o usuário é administrador ou não
   orders    Order[]  // Um usuário pode ter VÁRIOS pedidos (não vira coluna no banco, é só a ligação)
+  passwordResetTokens PasswordResetToken[] // Um usuário pode ter vários pedidos de recuperação
+}
+
+// ─────────────────────────────────────────────
+// TOKEN DE RECUPERAÇÃO DE SENHA: "senha de uso único" enviada por e-mail
+// ─────────────────────────────────────────────
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique // Só o HASH (SHA-256) do token; o token puro existe apenas no e-mail do usuário
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade) // Apagou o usuário, apaga os tokens dele
+  expiresAt DateTime  // Validade curta: 30 minutos
+  usedAt    DateTime? // Preenchido quando o token é usado: uso único
+  createdAt DateTime  @default(now())
 }
 
 // ─────────────────────────────────────────────

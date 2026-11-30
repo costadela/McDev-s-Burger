@@ -74,6 +74,12 @@ const Login = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+                <Link
+          to="/esqueci-senha"
+          className="w-full text-right text-sm text-neutral-400 hover:text-white"
+        >
+          Esqueci minha senha
+        </Link>
 
         {successMessage && !error && (
           <p className="w-full text-sm text-green-500">{successMessage}</p>

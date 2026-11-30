@@ -8,6 +8,8 @@ import Footer from "./components/Footer";
 import Pedidos from "./pages/admin/Pedidos";
 import Cardapio from "./pages/admin/Cardapio";
 import PublicRoute from "./components/PublicRoute";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 /**
  * LAYOUT PADRÃO (Com Header e Footer)
@@ -49,4 +51,6 @@ export const router = createBrowserRouter([
   // ==========================================
   { path: "/login", element: <PublicRoute><Login /></PublicRoute> },
   { path: "/cadastro", element: <PublicRoute><Register /></PublicRoute> },
+    { path: "/esqueci-senha", element: <PublicRoute><ForgotPassword /></PublicRoute> },
+      { path: "/redefinir-senha", element: <PublicRoute><ResetPassword /></PublicRoute> },
 ]);

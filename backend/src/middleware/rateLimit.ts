@@ -18,3 +18,21 @@ export const signupLimiter = rateLimit({
   legacyHeaders: false,
  message: { message: "Muitos cadastros a partir desta rede. Tente novamente em 1 hora." },
 });
+
+// Máximo de 3 pedidos de recuperação por hora, por IP
+export const forgotPasswordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hora
+  limit: 3,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Muitos pedidos de recuperação. Tente novamente em 1 hora." },
+});
+
+// Máximo de 10 tentativas de redefinição a cada 15 minutos, por IP
+export const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { message: "Muitas tentativas. Tente novamente em 15 minutos." },
+});
