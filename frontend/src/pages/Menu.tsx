@@ -1,43 +1,90 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import Products from "../components/Products";
 import categories from "../data/categories";
-import type { Product } from "../types/Product"; // 🆕 (o import do data/products saiu)
+import { UserContext } from "../contexts/UserContext";
+import type { Product } from "../types/Product";
 
 const Menu = () => {
   const [selectedCategory, setSelectedCategory] = useState(1);
 
-  // 🆕 Guarda os produtos que vêm do banco. Começa vazio: [] até a resposta chegar
+  // Guarda os produtos que vêm do banco. Começa vazio: [] até a resposta chegar
   const [products, setProducts] = useState<Product[]>([]);
 
-  // 🆕 Busca os produtos na rota do back
-  const getProducts = async () => {
-    try {
-    const response = await fetch(`${import.meta.env.VITE_API_URL}/products`);
-      if (!response.ok) {
-        throw new Error("Erro ao buscar produtos");
+  // Quem está logado: decide qual lista buscar (cliente ou admin)
+  const { user } = useContext(UserContext);
+
+  useEffect(() => {
+    // Se esta busca ficar velha (o login mudou no meio), a resposta dela é ignorada
+    // Sem isso, a lista do cliente poderia chegar atrasada e sobrescrever a do admin
+    let ignore = false;
+
+    const getProducts = async () => {
+      try {
+        // Admin vê tudo (ativos e inativos); cliente só o que está disponível
+        const url = user?.admin
+          ? `${import.meta.env.VITE_API_URL}/admin/products`
+          : `${import.meta.env.VITE_API_URL}/products`;
+
+        // credentials: "include" envia o cookie de login
+        const response = await fetch(url, { credentials: "include" });
+        if (!response.ok) {
+          throw new Error("Erro ao buscar produtos");
+        }
+
+        const data: Product[] = await response.json();
+        if (!ignore) {
+          setProducts(data); // guarda no estado e a tela re-renderiza com os produtos
+        }
+      } catch (error) {
+        console.error(error);
       }
-      const data: Product[] = await response.json();
-      setProducts(data); // guarda no estado e a tela re-renderiza com os produtos
+    };
+
+    getProducts();
+
+    // "Limpeza": o React roda isto antes de executar o efeito de novo
+    return () => {
+      ignore = true;
+    };
+  }, [user?.admin]);
+
+  // Ativa/desativa um produto (só admin vê o botão)
+  const handleToggleAvailable = async (product: Product) => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/products/${product.id}`,
+        {
+          method: "PATCH", // PATCH = alterar parte do produto (só o available)
+          headers: { "Content-Type": "application/json" }, // avisa que o body é JSON
+          credentials: "include", // envia o cookie: a rota é só para admin
+          body: JSON.stringify({ available: !product.available }), // inverte: true vira false 
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Erro ao atualizar produto");
+      }
+
+      // O back devolve o produto atualizado, sem precisar buscar todos os produtos de novo
+      const updated: Product = await response.json();
+      setProducts((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item))
+      );
     } catch (error) {
       console.error(error);
+      alert("Não foi possível atualizar o produto");
     }
   };
 
-  // 🆕 Roda getProducts UMA vez, quando a página carrega
-  // O [] no final é o que impede o loop infinito que travou o PC do professor
-  useEffect(() => {
-    getProducts();
-  }, []);
-
-  // Descobre o NOME da categoria selecionada (ex: 1 → "Burguers")
+  // Descobre o NOME da categoria selecionada 
   const selectedCategoryName = categories.find(
     (category) => category.id === selectedCategory
   )?.name;
 
-  // Filtra comparando com o campo category do banco
-  const filteredProducts = products.filter(
-    (product) => product.category === selectedCategoryName
-  );
+  // Filtra pela categoria e coloca os ativos primeiro (os inativos vão para o fim)
+  const filteredProducts = products
+    .filter((product) => product.category === selectedCategoryName)
+    .sort((a, b) => Number(b.available) - Number(a.available));
 
   const handleChangeCategory = (categoryId: number) => {
     setSelectedCategory(categoryId);
@@ -72,11 +119,11 @@ const Menu = () => {
         ))}
       </div>
 
-            {/* Se o filtro não encontrou nada, avisa em vez de mostrar tela vazia */}
+      {/* Se o filtro não encontrou nada, avisa em vez de mostrar tela vazia */}
       {filteredProducts.length === 0 ? (
         <p className="mt-8 text-neutral-400">Não há produtos nesta categoria.</p>
       ) : (
-        <Products products={filteredProducts} />
+        <Products products={filteredProducts} onToggleAvailable={handleToggleAvailable} />
       )}
     </div>
   );

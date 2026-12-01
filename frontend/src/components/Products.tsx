@@ -7,9 +7,11 @@ import { formatPrice } from "../utils/formatPrice";
 // Diz ao TypeScript o que este componente recebe do Menu
 type ProductsProps = {
   products: Product[];
+  // O Menu é dono da lista: aqui só avisamos "o admin clicou neste produto"
+  onToggleAvailable: (product: Product) => void;
 };
 
-const Products = ({ products }: ProductsProps) => {
+const Products = ({ products, onToggleAvailable }: ProductsProps) => {
   const { user } = useContext(UserContext);
 
   // Por enquanto só mostra no console: a lógica do carrinho vem depois
@@ -21,10 +23,16 @@ const Products = ({ products }: ProductsProps) => {
     // Lista em uma coluna, também no desktop
     <div className="mt-8 flex w-full max-w-3xl flex-col gap-3">
       {products.map((product) => (
-        <div key={product.id} className="flex gap-3 rounded-xl bg-neutral-900 p-3 md:gap-4">
+        <div
+          key={product.id}
+          // Inativo fica apagado: o admin vê na hora o que o cliente NÃO está vendo
+          className={`flex gap-3 rounded-xl bg-neutral-900 p-3 md:gap-4 ${
+            product.available ? "" : "opacity-50"
+          }`}
+        >
           {/* Foto: mesma altura da coluna de texto */}
           <img
-  src={product.imageUrl ?? ""}
+            src={product.imageUrl ?? ""}
             alt={product.name}
             className="h-24 w-24 shrink-0 rounded-lg object-cover md:h-28 md:w-28"
           />
@@ -32,7 +40,37 @@ const Products = ({ products }: ProductsProps) => {
           {/* Texto: mesma altura da foto, com nome em cima e preço embaixo */}
           <div className="flex h-24 min-w-0 flex-1 flex-col justify-between md:h-28">
             <div>
-              <h2 className="text-sm font-bold md:text-base">{product.name}</h2>
+              {/* Nome à esquerda, botão de admin na outra ponta */}
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="truncate text-sm font-bold md:text-base">
+                  {product.name}
+                  {/* Selo para o admin: o cliente nunca recebe produto inativo */}
+                  {!product.available && (
+                    <span className="ml-2 rounded bg-neutral-700 px-1.5 py-0.5 text-[10px] font-normal uppercase text-neutral-300">
+                      Inativo
+                    </span>
+                  )}
+                </h2>
+
+                {/* Ativar/Desativar: só para admin (o back também confere) */}
+                {user?.admin && (
+                  <button
+                    type="button"
+                    // Chama a função que veio do Menu por prop: é assim que o filho "avisa" o pai
+                    onClick={() => onToggleAvailable(product)}
+                    // Vermelho para desativar, verde para ativar
+                    className={`flex shrink-0 cursor-pointer items-center rounded-md border px-2 py-0.5 text-xs uppercase transition ${
+                      product.available
+                        ? "border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                        : "border-green-500 text-green-500 hover:bg-green-500 hover:text-white"
+                    }`}
+                    aria-label={`${product.available ? "Desativar" : "Ativar"} ${product.name}`}
+                  >
+                    {product.available ? "Desativar" : "Ativar"}
+                  </button>
+                )}
+              </div>
+
               {/* line-clamp-2: no máximo 2 linhas, o resto vira "..." */}
               <p className="line-clamp-2 text-xs text-neutral-400 md:text-sm">
                 {product.description}
@@ -40,9 +78,9 @@ const Products = ({ products }: ProductsProps) => {
             </div>
 
             <div className="flex items-center justify-between">
-<span className="text-sm font-bold text-[#ffa41b] md:text-base">
-  {formatPrice(product.price)}
-</span>
+              <span className="text-sm font-bold text-[#ffa41b] md:text-base">
+                {formatPrice(product.price)}
+              </span>
 
               {/* Adicionar ao carrinho: só para cliente, admin não compra */}
               {!user?.admin && (
