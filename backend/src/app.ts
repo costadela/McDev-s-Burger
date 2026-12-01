@@ -5,6 +5,7 @@ import { router } from "./routes.ts";
 
 const app = express();
 
+app.disable("x-powered-by"); // Não anuncia "Express" nas respostas: é pista de graça para atacantes
 app.set("trust proxy", 2); // Cloudflare + Traefik ficam na frente do Express: o IP real do visitante vem depois deles
 app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true })); // Permite requisições do front
 app.use(express.json()); // Lê JSON no corpo das requisições (POST/PUT/PATCH)
