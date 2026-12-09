@@ -22,6 +22,7 @@ model User {
   admin     Boolean  @default(false) // Define se o usuário é administrador ou não
   orders    Order[]  // Um usuário pode ter VÁRIOS pedidos (não vira coluna no banco, é só a ligação)
   passwordResetTokens PasswordResetToken[] // Um usuário pode ter vários pedidos de recuperação
+cartItems CartItem[] // Um usuário tem VÁRIOS itens no carrinho
 }
 
 // ─────────────────────────────────────────────
@@ -50,6 +51,7 @@ model Product {
   available   Boolean     @default(true) // Permite tirar o produto do cardápio sem apagá-lo do banco
   createdAt   DateTime    @default(now())
   orderItems  OrderItem[] // Um produto pode aparecer em VÁRIOS itens de pedidos
+ cartItems CartItem[] // Um produto pode estar no carrinho de VÁRIOS usuários
 }
 
 // ─────────────────────────────────────────────
@@ -76,4 +78,19 @@ model OrderItem {
   product   Product @relation(fields: [productId], references: [id])
   quantity  Int     // Quantas unidades (inteiro: não existe meio hambúrguer)
   unitPrice Decimal @db.Decimal(10, 2) // Preço NO MOMENTO da compra (se o cardápio mudar depois, o pedido antigo não muda)
+}
+
+// ─────────────────────────────────────────────
+// ITEM DO CARRINHO: o que o usuário separou, mas ainda não comprou
+// ─────────────────────────────────────────────
+model CartItem {
+  id        String   @id @default(uuid())
+  userId    String   // Dono do carrinho
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade) // Apagou o usuário, apaga o carrinho dele
+  productId String   // Qual produto está no carrinho
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade) // Apagou o produto, sai do carrinho
+  quantity  Int      @default(1) // Quantas unidades (os botões + e −)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId]) // Mesmo produto não aparece duas vezes: aumenta a quantidade
 }
