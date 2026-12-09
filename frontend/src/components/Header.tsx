@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { LogOut, ShoppingCart, LayoutDashboard, Plus, Box } from "lucide-react";
+import Cart from "./Cart";  
 
 const Header = () => {
   const { user, setUser } = useContext(UserContext);
@@ -9,6 +10,8 @@ const Header = () => {
   const navigate = useNavigate();
 
   const isOnMenu = location.pathname === "/menu";
+
+  const [showCart, setShowCart] = useState(false);
 
   // Pede ao back para apagar o cookie e depois limpa o front
   async function handleLogout() {
@@ -96,16 +99,21 @@ const Header = () => {
               <>
                 {/* Carrinho: só para cliente, admin não compra */}
                 {!user.admin && (
-                  <button
-                    className="relative cursor-pointer p-1.5 text-white transition hover:text-[#ffa41b] md:p-2"
-                    aria-label="Carrinho"
-                  >
-                    <ShoppingCart size={20} />
-                    <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
-                      1
-                    </span>
-                  </button>
-                )}
+  <div className="relative">
+    <button
+      onClick={() => setShowCart(!showCart)}
+      className="relative cursor-pointer p-1.5 text-white transition hover:text-[#ffa41b] md:p-2"
+      aria-label="Carrinho"
+    >
+      <ShoppingCart size={20} />
+      <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
+        1
+      </span>
+    </button>
+
+   {showCart && <Cart setShowCart={setShowCart} />}
+  </div>
+)}
 
                 <span className="text-xs font-bold md:text-sm">
                   Olá, {user.name.split(" ")[0]}!
