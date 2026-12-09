@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import { ShoppingCart } from "lucide-react";
 import { UserContext } from "../contexts/UserContext";
 import type { Product } from "../types/Product";
@@ -14,10 +15,24 @@ type ProductsProps = {
 const Products = ({ products, onToggleAvailable }: ProductsProps) => {
   const { user } = useContext(UserContext);
 
-  // Por enquanto só mostra no console: a lógica do carrinho vem depois
-  const handleAddToCart = (product: Product) => {
-    console.log("Adicionar ao carrinho:", product.name);
-  };
+  const navigate = useNavigate();
+
+// Clique no carrinho de um produto
+const handleAddToCart = (product: Product) => {
+  // Visitante: manda para o login com um aviso e lembra de voltar ao cardápio
+  if (!user) {
+    navigate("/login", {
+      state: {
+        from: "/menu",
+        info: "Faça login para adicionar ao carrinho",
+      },
+    });
+    return;
+  }
+
+  // Logado: por enquanto só mostra no console; a lógica do carrinho vem depois
+  console.log("Adicionar ao carrinho:", product.name);
+};
 
   return (
     // Lista em uma coluna, também no desktop

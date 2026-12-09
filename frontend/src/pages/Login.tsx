@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Input from "../components/Input.tsx";
 import Button from "../components/Button.tsx";
 import { UserContext } from "../contexts/UserContext.tsx";
-import { useContext } from "react";
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const successMessage = location.state?.message;
+
+  // Mensagens que outras páginas mandam ao redirecionar para o login (ex.: "Cadastro realizado!" ou "Faça login para adicionar ao carrinho")
+  const successMessage = location.state?.message; // ex.: "Cadastro realizado!" (verde)
+  const infoMessage = location.state?.info;       // ex.: "Faça login para adicionar ao carrinho"
+  const redirectTo = location.state?.from ?? "/menu"; // para onde voltar depois do login
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +43,7 @@ const Login = () => {
       }
 
       setUser(data);
-      navigate("/menu");
+      navigate(redirectTo); // Volta para onde a pessoa estava (ou /menu)
     } catch {
       setError("Não foi possível conectar ao servidor");
     } finally {
@@ -61,6 +64,13 @@ const Login = () => {
           <img src="/logo.png" alt="McDev's Burger" className="h-20 w-auto" />
         </Link>
 
+        {/* Aviso de por que a pessoa caiu no login */}
+        {infoMessage && !error && (
+          <p className="w-full rounded-lg bg-[#ffa41b]/10 p-3 text-center text-sm text-[#ffa41b]">
+            {infoMessage}
+          </p>
+        )}
+
         <Input
           placeholder="E-mail"
           type="email"
@@ -74,7 +84,8 @@ const Login = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-                <Link
+
+        <Link
           to="/esqueci-senha"
           className="w-full text-right text-sm text-neutral-400 hover:text-white"
         >
@@ -85,6 +96,7 @@ const Login = () => {
           <p className="w-full text-sm text-green-500">{successMessage}</p>
         )}
         {error && <p className="w-full text-sm text-[#ffa41b]">{error}</p>}
+
         <Button title={loading ? "Entrando..." : "Login"} type="submit" />
         <Link to="/cadastro" className="w-full">
           <Button title="Não tem uma conta?" variant="outline" type="button" />
