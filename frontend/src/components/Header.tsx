@@ -3,9 +3,15 @@ import { useContext, useState } from "react";
 import { UserContext } from "../contexts/UserContext";
 import { LogOut, ShoppingCart, LayoutDashboard, Plus, Box } from "lucide-react";
 import Cart from "./Cart";  
+import { CartItemsContext } from "../contexts/CartItemsContext";
 
 const Header = () => {
   const { user, setUser } = useContext(UserContext);
+  // Abre a "caixa" do carrinho, a mesma que o Cart usa
+const { cartItems } = useContext(CartItemsContext);
+
+// Total de unidades: 2 Full Stack + 1 Coca = 3
+const totalItems = cartItems.reduce((soma, item) => soma + item.quantity, 0);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -106,9 +112,12 @@ const Header = () => {
       aria-label="Carrinho"
     >
       <ShoppingCart size={20} />
-      <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
-        1
-      </span>
+{/* Número só aparece se tiver algo no carrinho */}
+{totalItems > 0 && (
+  <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
+    {totalItems}
+  </span>
+)}
     </button>
 
    {showCart && <Cart setShowCart={setShowCart} />}

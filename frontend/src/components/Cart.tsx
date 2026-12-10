@@ -1,13 +1,18 @@
+import { useContext } from "react";
 import { X } from "lucide-react";
 import CartItem from "./CartItem";
+import { CartItemsContext } from "../contexts/CartItemsContext";
 
 type CartTypeProps = {
   setShowCart: (show: boolean) => void;
 };
 
 const Cart = ({ setShowCart }: CartTypeProps) => {
+  // Abre a "caixa" e pega a lista de itens
+  const { cartItems } = useContext(CartItemsContext);
+
   return (
-    // Painel fixo na direita
+  
     <div className="fixed top-0 right-0 z-50 flex h-screen w-93.75 flex-col bg-[#FFF6E5] p-5 text-neutral-900 shadow-[-10px_0_40px_rgba(0,0,0,0.5)]">
       {/* Cabeçalho: título de um lado, X do outro */}
       <div className="mb-5 flex items-center justify-between border-b border-amber-200 pb-4">
@@ -22,8 +27,13 @@ const Cart = ({ setShowCart }: CartTypeProps) => {
 
       {/* Lista de itens */}
       <div className="mb-5 flex flex-1 flex-col gap-3 overflow-y-auto">
-        <CartItem />
-        <CartItem />
+        {cartItems.length === 0 ? (
+          // Carrinho vazio: mensagem em vez de espaço em branco
+          <p className="mt-10 text-center text-neutral-500">Seu carrinho está vazio</p>
+        ) : (
+          // Um CartItem para cada item da lista; key = id único do item
+          cartItems.map((item) => <CartItem key={item.id} item={item} />)
+        )}
       </div>
 
       {/* Botão próprio do carrinho */}
