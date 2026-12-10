@@ -2,7 +2,7 @@ import { Router } from "express";
 import { login, cadastro, auth, logout } from "./controller/userController.ts";
 import { getProducts, getAllProducts, updateProduct } from "./controller/product-controller.ts";
 import { forgotPassword, resetPassword } from "./controller/passwordController.ts";
-import { getCartItems } from "./controller/cart-controller.ts";
+import { getCartItems, addCartItem, updateCartItem, removeCartItem } from "./controller/cart-controller.ts";
 import authMiddleware from "./middleware/auth.ts";
 import adminMiddleware from "./middleware/admin.ts";
 import { loginLimiter, signupLimiter, forgotPasswordLimiter, resetPasswordLimiter } from "./middleware/rateLimit.ts";
@@ -30,7 +30,9 @@ router.patch("/products/:id", authMiddleware, adminMiddleware, updateProduct);  
 
 // Rotas do carrinho: todas exigem login (o authMiddleware coloca o usuário em req.user)
 router.get("/cart", authMiddleware, getCartItems);                 // lista os itens
-
+router.post("/cart", authMiddleware, addCartItem);                 // adiciona (ou +1)
+router.patch("/cart/:productId", authMiddleware, updateCartItem);  // muda a quantidade
+router.delete("/cart/:productId", authMiddleware, removeCartItem); // remove o item
 
 // Rotas de pedidos (descomentar quando criarmos o order-controller)
 // router.post("/orders", authMiddleware, createOrder);

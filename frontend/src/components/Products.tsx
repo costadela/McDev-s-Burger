@@ -4,6 +4,7 @@ import { ShoppingCart } from "lucide-react";
 import { UserContext } from "../contexts/UserContext";
 import type { Product } from "../types/Product";
 import { formatPrice } from "../utils/formatPrice";
+import { CartItemsContext } from "../contexts/CartItemsContext";
 
 // Diz ao TypeScript o que este componente recebe do Menu
 type ProductsProps = {
@@ -17,22 +18,43 @@ const Products = ({ products, onToggleAvailable }: ProductsProps) => {
 
   const navigate = useNavigate();
 
-// Clique no carrinho de um produto
-const handleAddToCart = (product: Product) => {
-  // Visitante: manda para o login com um aviso e lembra de voltar ao cardápio
-  if (!user) {
-    navigate("/login", {
-      state: {
-        from: "/menu",
-        info: "Faça login para adicionar ao carrinho",
-      },
-    });
-    return;
-  }
+  // Função do contexto que busca o carrinho de novo no back
+  const { loadCartItems } = useContext(CartItemsContext);
 
-  // Logado: por enquanto só mostra no console; a lógica do carrinho vem depois
-  console.log("Adicionar ao carrinho:", product.name);
-};
+  // Clique no carrinho de um produto
+  const handleAddToCart = async (product: Product) => {
+    // Visitante: manda para o login com um aviso e lembra de voltar ao cardápio
+    if (!user) {
+      navigate("/login", {
+        state: {
+          from: "/menu",
+          info: "Faça login para adicionar ao carrinho",
+        },
+      });
+      return;
+    }
+
+    // Logado: manda o produto para o carrinho no back (POST /cart)
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/cart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id }), // só o produto; o dono o back sabe pelo cookie
+        credentials: "include", // manda o cookie de login junto
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        console.error("Erro ao adicionar:", data.message);
+        return;
+      }
+
+      // Deu certo: busca o carrinho de novo → header e carrinho atualizam sozinhos
+      await loadCartItems();
+    } catch {
+      console.error("Não foi possível conectar ao servidor");
+    }
+  };
 
   return (
     // Lista em uma coluna, também no desktop
@@ -61,7 +83,7 @@ const handleAddToCart = (product: Product) => {
                   {product.name}
                   {/* Selo para o admin: o cliente nunca recebe produto inativo */}
                   {!product.available && (
-                    <span className="ml-2 rounded bg-neutral-700 px-1.5 py-0.5 text-[10px] font-normal uppercase text-neutral-300">
+                    <span className="ml-2 rounded bg-neutral-700 px-1.5 py-0.5 text-[10px] font-normal text-neutral-300 uppercase">
                       Inativo
                     </span>
                   )}
