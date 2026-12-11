@@ -35,9 +35,12 @@ const Menu = () => {
         if (!ignore) {
           setProducts(data); // guarda no estado e a tela re-renderiza com os produtos
         }
-      } catch (error) {
-        console.error(error);
-      }
+ } catch (error) {
+  console.error(error);
+  if (!ignore) {
+    setProducts([]); // falhou: limpa a lista em vez de mostrar dados antigos
+  }
+}
     };
 
     getProducts();
