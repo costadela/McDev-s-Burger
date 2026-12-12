@@ -1,23 +1,39 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { LogOut, ShoppingCart, LayoutDashboard, Plus, Box, CircleCheck } from "lucide-react";
 import { UserContext } from "../contexts/UserContext";
-import { LogOut, ShoppingCart, LayoutDashboard, Plus, Box } from "lucide-react";
-import Cart from "./Cart";  
 import { CartItemsContext } from "../contexts/CartItemsContext";
+import Cart from "./Cart";
 
 const Header = () => {
   const { user, setUser } = useContext(UserContext);
-  // Abre a "caixa" do carrinho, a mesma que o Cart usa
-const { cartItems } = useContext(CartItemsContext);
 
-// Total de unidades: 2 Full Stack + 1 Coca = 3
-const totalItems = cartItems.reduce((soma, item) => soma + item.quantity, 0);
+  // Abre a "caixa" do carrinho, a mesma que o Cart usa
+  const { cartItems } = useContext(CartItemsContext);
+
+  // Total de unidades: 2 Full Stack + 1 Coca = 3
+  const totalItems = cartItems.reduce((soma, item) => soma + item.quantity, 0);
+
   const location = useLocation();
   const navigate = useNavigate();
 
   const isOnMenu = location.pathname === "/menu";
 
+  // Abre/fecha o painel do carrinho
   const [showCart, setShowCart] = useState(false);
+
+  // Mostra a confirmação "Pedido realizado!" depois de finalizar
+  const [orderSuccess, setOrderSuccess] = useState(false);
+
+  // Some sozinha depois de 4 segundos
+  useEffect(() => {
+    if (!orderSuccess) return;
+
+    const timer = setTimeout(() => setOrderSuccess(false), 4000);
+
+    // Limpeza: se o componente sair da tela antes, cancela o timer
+    return () => clearTimeout(timer);
+  }, [orderSuccess]);
 
   // Pede ao back para apagar o cookie e depois limpa o front
   async function handleLogout() {
@@ -105,24 +121,31 @@ const totalItems = cartItems.reduce((soma, item) => soma + item.quantity, 0);
               <>
                 {/* Carrinho: só para cliente, admin não compra */}
                 {!user.admin && (
-  <div className="relative">
-    <button
-      onClick={() => setShowCart(!showCart)}
-      className="relative cursor-pointer p-1.5 text-white transition hover:text-[#ffa41b] md:p-2"
-      aria-label="Carrinho"
-    >
-      <ShoppingCart size={20} />
-{/* Número só aparece se tiver algo no carrinho */}
-{totalItems > 0 && (
-  <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
-    {totalItems}
-  </span>
-)}
-    </button>
+                  <div className="relative">
+                    <button
+                      onClick={() => setShowCart(!showCart)}
+                      className="relative cursor-pointer p-1.5 text-white transition hover:text-[#ffa41b] md:p-2"
+                      aria-label="Carrinho"
+                    >
+                      <ShoppingCart size={20} />
 
-   {showCart && <Cart setShowCart={setShowCart} />}
-  </div>
-)}
+                      {/* Número só aparece se tiver algo no carrinho */}
+                      {totalItems > 0 && (
+                        <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#ffa41b] px-1 text-[11px] font-bold text-black ring-2 ring-black">
+                          {totalItems}
+                        </span>
+                      )}
+                    </button>
+
+                    {/* Painel do carrinho: avisa o Header quando o pedido der certo */}
+                    {showCart && (
+                      <Cart
+                        setShowCart={setShowCart}
+                        onOrderCreated={() => setOrderSuccess(true)}
+                      />
+                    )}
+                  </div>
+                )}
 
                 <span className="text-xs font-bold md:text-sm">
                   Olá, {user.name.split(" ")[0]}!
@@ -149,6 +172,20 @@ const totalItems = cartItems.reduce((soma, item) => soma + item.quantity, 0);
           </nav>
         </div>
       </div>
+
+      {/* Confirmação do pedido: fixa no topo, some em 4 segundos */}
+      {orderSuccess && (
+        <div
+          role="status"
+          className="fixed top-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border-l-4 border-green-500 bg-[#FFF6E5] px-5 py-4 text-neutral-900 shadow-[0_10px_40px_rgba(0,0,0,0.5)]"
+        >
+          <CircleCheck className="shrink-0 text-green-600" size={24} />
+          <div>
+            <p className="font-bold">Pedido realizado!</p>
+            <p className="text-sm text-neutral-600">Seu pedido foi enviado para o restaurante.</p>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
