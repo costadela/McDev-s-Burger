@@ -26,7 +26,10 @@ const CartItem = ({ item }: CartItemProps) => {
   // ─────────────────────────────────────────────
   // Função única para falar com o back: PATCH (mudar quantidade) ou DELETE (remover)
   // ─────────────────────────────────────────────
-  async function sendRequest(method: "PATCH" | "DELETE", body?: { quantity: number }) {
+  async function sendRequest(
+    method: "PATCH" | "DELETE",
+    body?: { quantity: number },
+  ) {
     if (loading) return; // ignora clique repetido enquanto a anterior não terminou
     setLoading(true);
 
@@ -38,7 +41,7 @@ const CartItem = ({ item }: CartItemProps) => {
           headers: { "Content-Type": "application/json" },
           credentials: "include", // manda o cookie: o back sabe de quem é o carrinho
           body: body ? JSON.stringify(body) : null, // DELETE não tem body
-        }
+        },
       );
 
       if (!response.ok) {
@@ -56,7 +59,8 @@ const CartItem = ({ item }: CartItemProps) => {
   }
 
   // + : quantidade atual + 1
-  const handleIncrease = () => sendRequest("PATCH", { quantity: item.quantity + 1 });
+  const handleIncrease = () =>
+    sendRequest("PATCH", { quantity: item.quantity + 1 });
 
   // − : se só tem 1, remove o item; senão, quantidade − 1
   const handleDecrease = () =>
@@ -70,7 +74,7 @@ const CartItem = ({ item }: CartItemProps) => {
   return (
     // Card do item
     <div className="flex items-center gap-3 rounded-xl border border-amber-100 bg-white p-3 shadow-sm">
-      {/* Foto do produto: mesmo caminho que o cardápio usa */}
+      {/* Foto do produto */}
       <img
         src={product.imageUrl ?? ""}
         alt={product.name}
@@ -88,17 +92,20 @@ const CartItem = ({ item }: CartItemProps) => {
 
         {/* Com mais de 1 unidade, mostra o preço de cada uma embaixo */}
         {item.quantity > 1 && (
-          <p className="text-xs text-neutral-500">{formatCurrency(unitPrice)} cada</p>
+          <p className="text-xs text-neutral-500">
+            {formatCurrency(unitPrice)} cada
+          </p>
         )}
 
         {/* Controlador de quantidade */}
-        <div className="mt-2 flex items-center gap-3">
+        <div className="mt-2 flex items-center gap-4 sm:gap-3">
+          {/* Botões maiores no celular */}
           <button
             type="button"
             onClick={handleDecrease}
             disabled={loading}
             aria-label={`Diminuir quantidade de ${product.name}`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#ffa41b] text-black transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#ffa41b] text-black transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:w-7"
           >
             <Minus size={14} />
           </button>
@@ -110,7 +117,7 @@ const CartItem = ({ item }: CartItemProps) => {
             onClick={handleIncrease}
             disabled={loading}
             aria-label={`Aumentar quantidade de ${product.name}`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#ffa41b] text-black transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#ffa41b] text-black transition hover:scale-110 disabled:cursor-not-allowed disabled:opacity-50 sm:h-7 sm:w-7"
           >
             <Plus size={14} />
           </button>
@@ -123,7 +130,7 @@ const CartItem = ({ item }: CartItemProps) => {
         onClick={handleRemove}
         disabled={loading}
         aria-label={`Remover ${product.name} do carrinho`}
-        className="cursor-pointer text-neutral-400 transition hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="-m-2 cursor-pointer p-2 text-neutral-400 transition hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Trash2 size={18} />
       </button>
